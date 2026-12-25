@@ -4,7 +4,8 @@ const Trace = (() => {
     if (!Array.isArray(samples)||samples.length<3||samples.length>5000) throw Error('需要 3 至 5,000 个采样点。');
     samples.forEach((p,i)=>{
       if (!Number.isFinite(p.t)||!Number.isFinite(p.x)||Math.abs(p.x)>1e8||
-          p.t<0||p.t>1e9||i&&p.t-samples[i-1].t<.0001)
+          p.t<0||p.t>1e9||(i && (p.t<=samples[i-1].t ||
+          p.t-samples[i-1].t+Number.EPSILON*Math.max(1,p.t)<.0001)))
         throw Error('第 '+(i+1)+' 个数据点无效。时间须非负、严格递增，间隔至少 0.0001 ms。');
     });
     const duration=samples.at(-1).t-samples[0].t;

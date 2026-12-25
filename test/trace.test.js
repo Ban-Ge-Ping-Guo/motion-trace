@@ -47,3 +47,9 @@ test('track the selected connected component, not a same-color distractor',()=>{
   assert.throws(()=>locate(image(80),[220,0,0],first,5));
   assert.throws(()=>locate(image(17),[0,0,0],{x:0,y:0},5));
 });
+
+test('minimum interval survives subtraction of decimal timestamps',()=>{
+  assert.equal(T.fromCsv('600,0\n600.0001,1\n640,2').length,3);
+  for(const t of ['600','600.00009','599.99'])
+    assert.throws(()=>T.fromCsv('600,0\n'+t+',1\n640,2'));
+});

@@ -32,7 +32,9 @@ async function frameAt(video,canvas,time,signal) {
 }
 async function trackClip(video,canvas,config,signal,onStep) {
   const {start,end,rate,color,point,tolerance,axis}=config;
-  if(![start,end,rate,tolerance].every(Number.isFinite)||start<0||end-start<.1||end-start>5.000001||
+  // Decimal timestamps such as 0.3 - 0.2 can round just below 100 ms.
+  const timeEpsilon=4*Number.EPSILON*Math.max(1,start,end);
+  if(![start,end,rate,tolerance].every(Number.isFinite)||start<0||end-start<.1-timeEpsilon||end-start>5.000001||
      end>video.duration+.001||![15,30,60].includes(rate))throw Error('片段须在视频内，长度 0.1 至 5 秒。');
   const count=Math.max(2,Math.round((end-start)*rate));
   const samples=[];
