@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+<title>Motion Trace · 回弹轨迹</title></head>
+<body><main>
+<header><div><span class="kicker">Motion trace / easing capture</span><h1>把回弹带进网页</h1></div>
+<div class="actions"><button id="importCsv">导入 CSV</button><button id="importVideo" class="primary">打开录屏</button>
+<input type="file" id="csvFile" accept=".csv,text/csv" hidden>
+<input type="file" id="videoFile" accept="video/*" hidden></div></header>
+<div class="row toolbar"><nav><button id="fast">快回弹</button><button id="slow">慢回弹</button><button id="jitter">末尾抖动</button></nav>
+<span class="sub">本机处理 · 支持纯色目标视频，或 time_ms,position 两列数据</span></div>
+<p id="notice" class="warning" role="alert"></p>
+<section id="clip" class="card" hidden>
+<div><video muted playsinline preload="auto" id="video" hidden></video>
+<div class="screen"><canvas id="still" width="480" height="270" aria-label="在第一帧点选目标纯色区域"></canvas><i id="dot" hidden></i></div>
+<p class="sub" id="meta"></p></div>
+<div class="stack">
+<div class="row"><h2>选取一维运动</h2><button id="close">关闭录屏</button></div>
+<p class="sub">先截出松手到停稳的一段，再点画面里纯色目标的内部。相邻帧尽量别出现同色干扰。</p>
+<div class="fields">
+<label>起点 / 秒<input type="number" id="start" min="0" step=".01" value="0"></label>
+<label>终点 / 秒<input type="number" id="end" step=".01" value="1"></label>
+<label>跟踪轴<select id="axis"><option value="X">横向 X</option><option value="Y">纵向 Y</option></select></label>
+<label>每秒请求<select id="rate"><option>15</option><option selected>30</option><option>60</option></select></label>
+</div>
+<label><span class="row">RGB 容差 <output id="rgb"></output></span><input id="tolerance" type="range" min="5" max="145" step="5" value="55"></label>
+<div class="row"><button id="extract" class="primary" disabled>提取轨迹</button><span id="work" role="status" class="sub"></span></div>
+</div>
+</section>
+<div class="grid">
+<section class="card stack">
+<div class="row"><h2 id="source"></h2><span id="size" class="tag"></span></div>
+<div id="plotBox"><svg id="plot" role="img" aria-label="随时间变化的归一位移曲线，橙色圆点是导出关键帧"></svg></div>
+<div class="row legend"><span>━ 原轨迹</span><span>● 关键帧</span><span class="sub" id="error"></span></div>
+<div class="stats">
+<div>越界峰值<strong id="peak"></strong></div><div>首次到达<strong id="cross"></strong></div>
+<div>峰值时刻<strong id="peakAt"></strong></div><div>进入 ±2%<strong id="settled"></strong></div>
+</div>
+</section>
+<aside class="card stack">
+<div class="row"><h2>换一个控件</h2><button id="play">播放一次 ▷</button></div>
+<div class="lane"><div id="from"></div><div id="to"></div><div id="puck"></div></div>
+<p class="sub" id="journey"></p>
+<label><span class="row">允许误差 · 行程占比 <output id="epsilon"></output></span><input id="limit" type="range" min="0" max="5" step=".1" value=".6"></label>
+<div class="fields">
+<label>输出方向<select id="outputAxis"><option value="X">横向 X</option><option value="Y">纵向 Y</option></select></label>
+<label>位移 / px<input id="distance" type="number" value="50" min="-3000" max="3000"></label>
+</div>
+<div class="actions"><button id="css" class="primary">下载 CSS</button><button id="json">关键帧 JSON</button><button id="csv">原轨迹 CSV</button></div>
+<small>JSON 可交给 Web Animations API。预览按可用空间缩放，动画时长保持原值。</small>
+</aside>
+</div>
+<section class="card code">
+<div class="row"><h2>放到 .traced-motion 上</h2><button id="copy">复制 CSS</button></div>
+<textarea id="output" readonly spellcheck="false" rows="6" aria-label="生成的 CSS"></textarea>
+</section>
+<footer>末帧定义为终点。稳定时间需要后续至少 60 ms 留在 ±2% 区间。视频采用浏览器定位请求时刻，可能出现重复帧，需与录屏逐帧核对。曲线描述这一次运动，不能唯一确定控制器。</footer>
+</main>
+<script src="trace.js"></script><script src="tracker.js"></script><script src="video.js"></script><script src="plot.js"></script><script src="app.js"></script></body></html>
