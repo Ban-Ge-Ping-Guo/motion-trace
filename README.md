@@ -1,5 +1,7 @@
 # Motion Trace
 
+After downloading and extracting the repository, open the [new workspace](studio/index.html) in your browser. Load the example with jitter at the end and advance one frame at a time. The [original interface](index.html) and [architecture diagram](studio/architecture.html) also open locally.
+
 Capture one-dimensional motion from a screen recording or a measured trajectory. Reuse its timing, overshoot and rebound on another control, compare interface prototypes, or teach time-domain response. This is an offline browser tool with no external dependencies.
 
 ![motion-trace in the browser](docs/preview.jpg)
